@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>T Cases</title>
+
+    <style>
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background-color: #f4f6f8;
+        color: #111;
+        overflow: hidden;
+      }
+
+      .top-header {
+        text-align: center;
+        padding: 4px 20px 14px;
+        background-color: white;
+        border-bottom: 6px solid navy;
+      }
+
+      .top-header h1 {
+        font-size: 42px;
+        margin: 0;
+        letter-spacing: -2px;
+      }
+
+      .subtitle {
+        font-size: 18px;
+        color: #666;
+        margin-top: 6px;
+        margin-bottom: 0;
+      }
+
+      .main-content {
+        max-width: 1350px;
+        margin: 22px auto 0;
+        padding: 0 32px;
+        display: grid;
+        grid-template-columns: 520px 1fr;
+        gap: 36px;
+        align-items: start;
+      }
+
+      .info-card {
+        background-color: #eeeeee;
+        border-radius: 18px;
+        padding: 24px 24px;
+        height: 500px;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+        overflow: hidden;
+      }
+
+      .info-card h2 {
+        font-size: 38px;
+        margin: 0 0 18px;
+        letter-spacing: -1px;
+      }
+
+      .info-card p {
+        font-size: 17px;
+        line-height: 1.48;
+        color: #111;
+        margin: 0 0 20px;
+        font-weight: 600;
+      }
+
+      .back-link {
+        margin-top: auto;
+        padding-top: 18px;
+        font-size: 20px;
+        color: navy;
+        font-weight: bold;
+        text-decoration: none;
+        border-top: 2px solid #dddddd;
+      }
+
+      .learning-section {
+        min-width: 0;
+      }
+
+      .section-title {
+        text-align: center;
+        font-size: 32px;
+        margin: 0 0 8px;
+        letter-spacing: -1px;
+      }
+
+      .mini-total-progress {
+        text-align: center;
+        margin-bottom: 22px;
+      }
+
+      .mini-total-progress p {
+        font-size: 18px;
+        color: #666;
+        margin: 0 0 8px;
+      }
+
+      .big-progress-bar {
+        width: 390px;
+        height: 10px;
+        background-color: #e5e7eb;
+        border-radius: 999px;
+        margin: 0 auto;
+        overflow: hidden;
+      }
+
+      .big-progress-fill {
+        width: 0%;
+        height: 100%;
+        background-color: navy;
+      }
+
+      .case-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 145px);
+        gap: 20px 22px;
+        justify-content: center;
+      }
+
+      .case-option {
+        position: relative;
+        background-color: white;
+        text-align: center;
+        padding: 13px 12px;
+        border-radius: 18px;
+        width: 121px;
+        height: 172px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+        transition: background-color 0.2s, transform 0.2s, box-shadow 0.2s, border 0.2s;
+        border: 3px solid transparent;
+      }
+
+      .case-option:hover {
+        background-color: #eeeeee;
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+      }
+
+      .case-option.selected-case {
+        border: 3px solid navy;
+        background-color: #eef2ff;
+        box-shadow: 0 8px 22px rgba(0, 0, 128, 0.22);
+        transform: translateY(-4px);
+      }
+
+      .case-option.selected-case .case-name {
+        color: navy;
+      }
+
+      .case-check {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+        accent-color: navy;
+      }
+
+      .case-button {
+        display: inline-block;
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      .cases {
+        width: 88px;
+        height: 88px;
+        object-fit: contain;
+      }
+
+      .case-name {
+        margin-top: 10px;
+        margin-bottom: 4px;
+        font-size: 20px;
+        color: black;
+        font-weight: bold;
+        white-space: nowrap;
+      }
+
+      .progress {
+        margin-top: 0;
+        margin-bottom: 8px;
+        font-size: 16px;
+        color: #666;
+      }
+
+      .small-progress-bar {
+        width: 100%;
+        height: 8px;
+        background-color: #e5e7eb;
+        border-radius: 999px;
+        overflow: hidden;
+      }
+
+      .small-progress-fill {
+        width: 0%;
+        height: 100%;
+        background-color: navy;
+      }
+
+      .algorithm-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+
+      .algorithm-header h2 {
+        font-size: 34px;
+        margin: 0;
+      }
+
+      .overview-button {
+        border: none;
+        background-color: navy;
+        color: white;
+        font-weight: bold;
+        border-radius: 999px;
+        padding: 10px 18px;
+        cursor: pointer;
+        font-size: 16px;
+      }
+
+      .algorithm-progress {
+        font-size: 17px;
+        color: #555;
+        font-weight: bold;
+        margin-bottom: 14px;
+      }
+
+      .algorithm-list {
+        overflow-y: auto;
+        padding-right: 8px;
+        padding-top: 8px;
+      }
+
+      .algorithm-row {
+        background-color: white;
+        border-radius: 14px;
+        margin-bottom: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        overflow: hidden;
+        border: 3px solid transparent;
+        transition: background-color 0.2s, box-shadow 0.2s, border 0.2s;
+      }
+
+      .algorithm-row:hover {
+        background-color: #eeeeee;
+      }
+
+      .algorithm-row.selected-algorithm {
+        border: 3px solid navy;
+        background-color: #eef2ff;
+        box-shadow: 0 6px 18px rgba(0, 0, 128, 0.22);
+      }
+
+      .algorithm-row.selected-algorithm .alg-name {
+        color: navy;
+      }
+
+      .algorithm-row.selected-algorithm .alg-text {
+        color: navy;
+      }
+
+      .algorithm-summary {
+        display: grid;
+        grid-template-columns: 26px 42px 58px 1fr;
+        gap: 10px;
+        align-items: center;
+        padding: 10px;
+        cursor: pointer;
+        list-style: none;
+      }
+
+      .algorithm-summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .alg-check {
+        width: 18px;
+        height: 18px;
+        accent-color: navy;
+        cursor: pointer;
+      }
+
+      .alg-name {
+        font-weight: bold;
+        font-size: 17px;
+        text-align: center;
+      }
+
+      .alg-photo {
+        width: 54px;
+        height: 54px;
+        border: 2px dashed #999;
+        border-radius: 10px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 11px;
+        color: #666;
+        background-color: #f4f6f8;
+        font-weight: bold;
+      }
+
+      .alg-info {
+        min-width: 0;
+      }
+
+      .alg-text {
+        font-size: 15px;
+        font-weight: bold;
+        margin-bottom: 4px;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: unset;
+        line-height: 1.25;
+      }
+
+      .alg-stats {
+        font-size: 13px;
+        color: #666;
+      }
+
+      .setup-box {
+        border-top: 1px solid #e5e7eb;
+        padding: 10px 14px 12px 136px;
+        font-size: 14px;
+        color: #333;
+        background-color: #fafafa;
+      }
+
+      .setup-box span {
+        font-weight: bold;
+        color: navy;
+      }
+    </style>
+  </head>
+
+  <body>
+    <header class="top-header">
+      <h1>T Cases</h1>
+      <p class="subtitle">Start with the first recommended ZBLL subset.</p>
+    </header>
+
+    <main class="main-content">
+      <div class="info-card" id="info-card">
+        <h2>T Cases</h2>
+
+        <p>
+          T cases are recommended first because they are one of the easiest ZBLL
+          subsets to recognize and organize while learning.
+        </p>
+
+        <p>
+          This set has 6 case groups, with 12 algorithms in each group. Starting
+          here helps you build recognition, tracking habits, and confidence
+          before moving into bigger ZBLL subsets.
+        </p>
+
+        <p>
+          Work through one case group at a time, review often, and only move on
+          once the patterns feel comfortable.
+        </p>
+
+        <a class="back-link" href="index.html">← Back to ZBLL</a>
+      </div>
+
+      <section class="learning-section">
+        <h2 class="section-title">Recommended First Set</h2>
+
+        <div class="mini-total-progress">
+          <p id="t-total-progress">0/72 T cases learned</p>
+
+          <div class="big-progress-bar">
+            <div class="big-progress-fill" id="t-total-fill"></div>
+          </div>
+        </div>
+
+        <div class="case-grid">
+          <div class="case-option">
+            <input class="case-check" id="t-case-1-check" type="checkbox" autocomplete="off">
+            <a class="case-button" href="#" onclick="showAlgorithms(1)">
+              <img class="cases" src="tpictures/bbff.svg" alt="BBFF T case">
+            </a>
+            <p class="case-name">Case 1</p>
+            <p class="progress" id="t-case-1-progress">0/12</p>
+            <div class="small-progress-bar">
+              <div class="small-progress-fill" id="t-case-1-fill"></div>
+            </div>
+          </div>
+
+          <div class="case-option">
+            <input class="case-check" id="t-case-2-check" type="checkbox" autocomplete="off">
+            <a class="case-button" href="#" onclick="showAlgorithms(2)">
+              <img class="cases" src="tpictures/fbfb.svg" alt="FBFB T case">
+            </a>
+            <p class="case-name">Case 2</p>
+            <p class="progress" id="t-case-2-progress">0/12</p>
+            <div class="small-progress-bar">
+              <div class="small-progress-fill" id="t-case-2-fill"></div>
+            </div>
+          </div>
+
+          <div class="case-option">
+            <input class="case-check" id="t-case-3-check" type="checkbox" autocomplete="off">
+            <a class="case-button" href="#" onclick="showAlgorithms(3)">
+              <img class="cases" src="tpictures/fflr.svg" alt="FFLR T case">
+            </a>
+            <p class="case-name">Case 3</p>
+            <p class="progress" id="t-case-3-progress">0/12</p>
+            <div class="small-progress-bar">
+              <div class="small-progress-fill" id="t-case-3-fill"></div>
+            </div>
+          </div>
+
+          <div class="case-option">
+            <input class="case-check" id="t-case-4-check" type="checkbox" autocomplete="off">
+            <a class="case-button" href="#" onclick="showAlgorithms(4)">
+              <img class="cases" src="tpictures/flfr.svg" alt="FLFR T case">
+            </a>
+            <p class="case-name">Case 4</p>
+            <p class="progress" id="t-case-4-progress">0/12</p>
+            <div class="small-progress-bar">
+              <div class="small-progress-fill" id="t-case-4-fill"></div>
+            </div>
+          </div>
+
+          <div class="case-option">
+            <input class="case-check" id="t-case-5-check" type="checkbox" autocomplete="off">
+            <a class="case-button" href="#" onclick="showAlgorithms(5)">
+              <img class="cases" src="tpictures/rflf.svg" alt="RFLF T case">
+            </a>
+            <p class="case-name">Case 5</p>
+            <p class="progress" id="t-case-5-progress">0/12</p>
+            <div class="small-progress-bar">
+              <div class="small-progress-fill" id="t-case-5-fill"></div>
+            </div>
+          </div>
+
+          <div class="case-option">
+            <input class="case-check" id="t-case-6-check" type="checkbox" autocomplete="off">
+            <a class="case-button" href="#" onclick="showAlgorithms(6)">
+              <img class="cases" src="tpictures/rlff.svg" alt="RLFF T case">
+            </a>
+            <p class="case-name">Case 6</p>
+            <p class="progress" id="t-case-6-progress">0/12</p>
+            <div class="small-progress-bar">
+              <div class="small-progress-fill" id="t-case-6-fill"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const algorithms = {
+        1: [
+          "y R' U' R U' R' U' R U2 L' R' U R U' L",
+          "y R' U2 R2 U R' U' R' U2 F' R U2 R U2 R' F",
+          "y2 R' U' R' D' R U' M' U2 r' D R2",
+          "y2 F R2 D R' U' R D' R2 U' R U2 R' U' F'",
+          "y F R U R' U' R U R' U' F' R U R' U' R' F R F'",
+          "y2 R' U' R' D' R U R' D R2",
+          "R' U2 R F U' R' U R U F' R' U R",
+          "y' R' U' R U R' U R L' U R' U' R L",
+          "y F U R U2 R' U R U R' F'",
+          "y R U R' U' R' F' R U2 R U2 R' F",
+          "y' F U R' U' R F' R' U' R U R' U R",
+          "y' R' U R U R' U' R' D' R U2 R' D R U R"
+        ],
+
+        2: [
+          "y2 R' U' R U D' R U' R U R U' R2 D",
+          "y' R' D' R U R' D R2 U' R' U R U R' U' R U R'",
+          "y R U R' U R U R' U2 L R U' R' U L'",
+          "y2 F R U R' U' R' F' U2 R U R U' R2 U2 R",
+          "y' r U R' U' r' F R F'",
+          "R' U' R U' R2 F' R U R U' R' F U R U' R' U2 R",
+          "U2 R U R D R' U2 R D' R' U' R' U R U' R' U' R U' R'",
+          "y' R U R' U' R U' R' L U' R U R' L'",
+          "y' R U2 R' U2 R' F R U R U' R' F'",
+          "y' F' U' r' F2 r U F R U' R'",
+          "y' R U' R' U' R U R D R' U2 R D' R' U' R'",
+          "y2 R L' U R' U' L U R U R' U' R U' R'"
+        ],
+
+        3: [
+          "R' U R U2 L' R' U R U' L",
+          "y R U R2 F R F' R U' R' F' U F",
+          "y2 R U' R' U2 L R U' R' U L'",
+          "y' R' U' R' D' R U R' D R U2 R U R' U R",
+          "F R U' R' U' R U2 R' U' F' R' U' R U' R' U2 R",
+          "R' U2 R U R' U R F U R U2 R' U R U R' F'",
+          "y2 r U' r U2 R' F R U2 r2 F",
+          "y2 R' U' R2 U R' F' R U R' U' R' F R2 U' R' U' R' U R",
+          "R U' R' U R U R' U' R U R' U' R' D' R U' R' D R",
+          "R U R' U R U' R' U' L' U2 R U2 R' U2 L",
+          "y2 R' D' R U R' D R U R U' R' U R U' R' U' R U R'",
+          "y L' U2 R U2 R' U2 L U R U R' U' R U' R'"
+        ],
+
+        4: [
+          "R' D' R U R' D R2 U R' U2 R U' R' U' R U' R'",
+          "y' R U R2 D' R U2 R' D R U2 R U R' U' R U' R'",
+          "y R' U' R U' F U' R' U R U F' R' U R",
+          "R' U2 R' D' R U2 R' D R2 U' R' U2 R U R' U R",
+          "y' l' U2 R' D2 R U2 R' D2 R2 x'",
+          "y' l U2 R D2 R' U2 R D2 R2 x",
+          "y2 F R U R' U' R U' R' U' R U R' F'",
+          "y' R U R' U2 R U' R' U2 R U' R2 F' R U R U' R' F",
+          "y R' U' R' D' R U R' D R U' R U' R' U2 R",
+          "y R U R' U R' D' R U' R' D R U R U2 R'",
+          "r U R' U' r' F R F' R' U2 R U R' U R",
+          "y2 R U2 R' U' R U' R2 F' r U R U' r' F"
+        ],
+
+        5: [
+          "y R' U' R U R' U' R2 D R' U R D' R' U2 R' U R",
+          "R U' R' U R U R' U' R U R' U R' D' R U R' D R",
+          "y R U' R2 D' r U2 r' D R2 U' R' U' R U' R'",
+          "y2 R U R' U2 R' D' R U R' D R2 U' R' U R U' R'",
+          "y2 r2 U R' U' r' F R F' U R' U' r' F R F'",
+          "y2 R2 F R U R' U' R' F' R' U' R2 U2 R U2 R",
+          "y2 R U' R2 D' r U2 r' D R2 U R'",
+          "R' U R2 D r' U2 r D' R2 U' R",
+          "R' U' R U2 R D R' U' R D' R2 U R U' R' U R",
+          "y R' D' R U' R' D R U' R U' R' U R U' R' U' R U R'",
+          "y R U R' U' R U R2 D' R U' R' D R U2 R U' R' ",
+          "y2 R U R' F' R U R' U' R' F R U' R' F R U R U' R' F'"
+        ],
+
+        6: [
+          "y2 R U' R' U2 R U R' U2 R U R' U R U' R'",
+          "y' R U R' U R U2 R' U' R U2 R' U' R U' R'",
+          "y' R U R' U R U' R' U R' U' R2 U' R2 U2 Rr",
+          "R U2 R' U' R U' R' U R U R' U R U2 R'",
+          "y' R' U' R U' R' U R U' R U R2 U R2 U2 R'",
+          "y2 R' U2 R U R' U R U' R' U' R U' R' U2 R",
+          "y' R' U' R2 U R2 U R2 U2 R' U R' U R",
+          "y' R U R2 U' R2 U' R2 U2 R U' R U' R'",
+          "R U2 R' U' R U' R2 U2 R U R' U R",
+          "y2 R' U2 R U R' U R2 U2 R' U' R U' R'",
+          "R' U R U2 R' U' R U' R U R' U' R' U' R U R U' R'",
+          "y' R U R' U R U2 R' U2 R' U' R U' R' U2 R"
+        ]
+      };
+
+      const setupAlgorithms = {
+        1: [
+          "L' U L U2' R' L' U L U R U R' U R y'",
+          "L' U R' U' L U' R' U2' R' U R' U' R U2' R2'",
+          "R' U' R U R' F2' R U2' R' U2' R' F2' R2'",
+          "R' D R' U R D' R' U R2' U' R2' U' R2' y'",
+          "R U L' U R' U' L U' R U R' U2' R U2' R' y",
+          "F' r U R' U' L' U l y'",
+          "R' U' R F U' R' U' R U F' R' U2' R",
+          "L' R' U R U' L R' U' R U' R' U R y",
+          "F R U' R' U' R U2' R' U' F' y'",
+          "F' R U2' R' U2' R' F R U R U' R' y'",
+          "R' U' R U' R' U R U L U' R' U M x",
+          "R' U' R' D' R U2' R' D R U R U' R' U' R y"
+        ],
+
+        2: [
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder"
+        ],
+
+        3: [
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder"
+        ],
+
+        4: [
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder"
+        ],
+
+        5: [
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder"
+        ],
+
+        6: [
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder",
+          "Setup placeholder"
+        ]
+      };
+
+      const algorithmNames = {
+        1: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+        2: [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24],
+        3: [25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36],
+        4: [37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48],
+        5: [49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60],
+        6: [61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72]
+      };
+
+      function getAlgorithmKey(caseNumber, algNumber) {
+        return "t-case-" + caseNumber + "-alg-" + algNumber;
+      }
+
+      function countCompletedAlgorithms(caseNumber) {
+        let completed = 0;
+
+        for (let i = 1; i <= 12; i++) {
+          if (localStorage.getItem(getAlgorithmKey(caseNumber, i)) === "true") {
+            completed++;
+          }
+        }
+
+        return completed;
+      }
+
+      function updateTCase(caseNumber) {
+        const completed = countCompletedAlgorithms(caseNumber);
+        const percent = (completed / 12) * 100;
+
+        document.getElementById("t-case-" + caseNumber + "-progress").textContent = completed + "/12";
+        document.getElementById("t-case-" + caseNumber + "-fill").style.width = percent + "%";
+        document.getElementById("t-case-" + caseNumber + "-check").checked = completed === 12;
+      }
+
+      function updateTotalTProgress() {
+        let learned = 0;
+
+        for (let i = 1; i <= 6; i++) {
+          learned += countCompletedAlgorithms(i);
+        }
+
+        document.getElementById("t-total-progress").textContent =
+          learned + "/72 T cases learned";
+
+        document.getElementById("t-total-fill").style.width =
+          (learned / 72) * 100 + "%";
+      }
+
+      function toggleFullCase(caseNumber) {
+        const checkbox = document.getElementById("t-case-" + caseNumber + "-check");
+
+        for (let i = 1; i <= 12; i++) {
+          localStorage.setItem(getAlgorithmKey(caseNumber, i), checkbox.checked ? "true" : "false");
+        }
+
+        updateTCase(caseNumber);
+        updateTotalTProgress();
+
+        const currentTitle = document.getElementById("algorithm-title");
+        if (currentTitle && currentTitle.textContent === "Case " + caseNumber) {
+          showAlgorithms(caseNumber);
+        }
+      }
+
+      function toggleAlgorithm(caseNumber, algNumber) {
+        highlightSelectedAlgorithm(algNumber);
+
+        const checkbox = document.getElementById("alg-" + algNumber + "-check");
+
+        localStorage.setItem(
+          getAlgorithmKey(caseNumber, algNumber),
+          checkbox.checked ? "true" : "false"
+        );
+
+        updateTCase(caseNumber);
+        updateTotalTProgress();
+
+        document.getElementById("algorithm-progress").textContent =
+          countCompletedAlgorithms(caseNumber) + "/12 algorithms learned";
+      }
+
+      function highlightSelectedCase(caseNumber) {
+        const caseCards = document.querySelectorAll(".case-option");
+
+        for (let i = 0; i < caseCards.length; i++) {
+          if (i + 1 === caseNumber) {
+            caseCards[i].classList.add("selected-case");
+          } else {
+            caseCards[i].classList.remove("selected-case");
+          }
+        }
+      }
+
+      function clearSelectedCase() {
+        const caseCards = document.querySelectorAll(".case-option");
+
+        for (let i = 0; i < caseCards.length; i++) {
+          caseCards[i].classList.remove("selected-case");
+        }
+      }
+
+      function highlightSelectedAlgorithm(algNumber) {
+        const algorithmRows = document.querySelectorAll(".algorithm-row");
+
+        for (let i = 0; i < algorithmRows.length; i++) {
+          if (i + 1 === algNumber) {
+            algorithmRows[i].classList.add("selected-algorithm");
+          } else {
+            algorithmRows[i].classList.remove("selected-algorithm");
+          }
+        }
+      }
+
+      function showOverview() {
+        clearSelectedCase();
+
+        document.getElementById("info-card").innerHTML = `
+          <h2>T Cases</h2>
+
+          <p>
+            T cases are recommended first because they are one of the easiest ZBLL
+            subsets to recognize and organize while learning.
+          </p>
+
+          <p>
+            This set has 6 case groups, with 12 algorithms in each group. Starting
+            here helps you build recognition, tracking habits, and confidence
+            before moving into bigger ZBLL subsets.
+          </p>
+
+          <p>
+            Work through one case group at a time, review often, and only move on
+            once the patterns feel comfortable.
+          </p>
+
+          <a class="back-link" href="index.html">← Back to ZBLL</a>
+        `;
+      }
+
+      function showAlgorithms(caseNumber) {
+        highlightSelectedCase(caseNumber);
+
+        let rows = "";
+
+        for (let i = 1; i <= 12; i++) {
+          const checked = localStorage.getItem(getAlgorithmKey(caseNumber, i)) === "true";
+          const algName = algorithmNames[caseNumber][i - 1];
+          const algText = algorithms[caseNumber][i - 1];
+          const setupText = setupAlgorithms[caseNumber][i - 1];
+
+          rows += `
+            <details class="algorithm-row">
+              <summary class="algorithm-summary" onclick="highlightSelectedAlgorithm(${i})">
+                <input
+                  class="alg-check"
+                  id="alg-${i}-check"
+                  type="checkbox"
+                  ${checked ? "checked" : ""}
+                  onclick="event.stopPropagation(); highlightSelectedAlgorithm(${i})"
+                  onchange="toggleAlgorithm(${caseNumber}, ${i})"
+                >
+
+                <div class="alg-name">${algName}</div>
+
+                <div class="alg-photo">PHOTO</div>
+
+                <div class="alg-info">
+                  <div class="alg-text">${algText}</div>
+                  <div class="alg-stats">Group: T | Best: - | Avg: -</div>
+                </div>
+              </summary>
+
+              <div class="setup-box">
+                <span>Setup:</span> ${setupText}
+              </div>
+            </details>
+          `;
+        }
+
+        document.getElementById("info-card").innerHTML = `
+          <div class="algorithm-header">
+            <h2 id="algorithm-title">Case ${caseNumber}</h2>
+            <button class="overview-button" onclick="showOverview()">Overview</button>
+          </div>
+
+          <div class="algorithm-progress" id="algorithm-progress">
+            ${countCompletedAlgorithms(caseNumber)}/12 algorithms learned
+          </div>
+
+          <div class="algorithm-list">
+            ${rows}
+          </div>
+        `;
+      }
+
+      for (let i = 1; i <= 6; i++) {
+        document.getElementById("t-case-" + i + "-check").addEventListener("change", function () {
+          toggleFullCase(i);
+        });
+
+        updateTCase(i);
+      }
+
+      updateTotalTProgress();
+    </script>
+  </body>
+</html>
