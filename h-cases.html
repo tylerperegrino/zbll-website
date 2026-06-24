@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title>T Cases</title>
+    <title>H Cases</title>
 
     <style>
       body {
@@ -344,16 +344,16 @@
 
   <body>
     <header class="top-header">
-      <h1>T Cases</h1>
+      <h1>H Cases</h1>
       <p class="subtitle">Start with the first recommended ZBLL subset.</p>
     </header>
 
     <main class="main-content">
       <div class="info-card" id="info-card">
-        <h2>T Cases</h2>
+        <h2>H Cases</h2>
 
         <p>
-          T cases are recommended first because they are one of the easiest ZBLL
+          H cases are recommended first because they are one of the easiest ZBLL
           subsets to recognize and organize while learning.
         </p>
 
@@ -848,5 +848,493 @@
 
       updateTotalTProgress();
     </script>
+    <script>
+  const timerStyle = document.createElement("style");
+
+  timerStyle.textContent = `
+    .setup-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .setup-text {
+      line-height: 1.35;
+    }
+
+    .practice-button {
+      border: none;
+      background-color: navy;
+      color: white;
+      font-weight: bold;
+      border-radius: 999px;
+      padding: 8px 14px;
+      cursor: pointer;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .practice-button:hover {
+      background-color: #00005f;
+    }
+
+    .practice-view {
+      min-height: 500px;
+      background-color: white;
+      border: 3px solid navy;
+      border-radius: 22px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+      padding: 28px;
+      box-sizing: border-box;
+      text-align: center;
+    }
+
+    .practice-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .practice-title {
+      margin: 0;
+      color: navy;
+      font-size: 32px;
+      letter-spacing: -1px;
+      text-align: left;
+    }
+
+    .practice-setup {
+      background-color: #eef2ff;
+      border-radius: 16px;
+      padding: 16px;
+      font-size: 20px;
+      font-weight: bold;
+      line-height: 1.35;
+      margin-bottom: 14px;
+    }
+
+    .practice-setup span {
+      color: navy;
+    }
+
+    .practice-algorithm {
+      color: #555;
+      font-size: 15px;
+      line-height: 1.35;
+      margin-bottom: 24px;
+    }
+
+    .timer-display {
+      font-size: 96px;
+      font-weight: bold;
+      letter-spacing: -4px;
+      margin-bottom: 10px;
+    }
+
+    .timer-hint {
+      font-size: 18px;
+      color: #666;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+
+    .timer-stats {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      font-size: 18px;
+      color: #555;
+      font-weight: bold;
+      margin-bottom: 22px;
+    }
+
+    .timer-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .timer-secondary-button {
+      border: 2px solid navy;
+      background-color: white;
+      color: navy;
+      font-weight: bold;
+      border-radius: 999px;
+      padding: 8px 14px;
+      cursor: pointer;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .timer-secondary-button:hover {
+      background-color: #eef2ff;
+    }
+  `;
+
+  document.head.appendChild(timerStyle);
+
+  let originalLearningSectionHTMLForPractice = document.querySelector(".learning-section").innerHTML;
+  let currentSelectedCaseForPractice = null;
+  let activePracticeCase = null;
+  let activePracticeAlg = null;
+  let timerRunning = false;
+  let timerStartTime = 0;
+  let timerAnimationFrame = null;
+
+  function escapeHTMLForPractice(text) {
+    return String(text)
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
+  }
+
+  function getTimeKey(caseNumber, algNumber) {
+    return "t-case-" + caseNumber + "-alg-" + algNumber + "-practice-times";
+  }
+
+  function getPracticeTimes(caseNumber, algNumber) {
+    const savedTimes = localStorage.getItem(getTimeKey(caseNumber, algNumber));
+
+    if (!savedTimes) {
+      return [];
+    }
+
+    try {
+      return JSON.parse(savedTimes);
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function savePracticeTime(caseNumber, algNumber, time) {
+    const times = getPracticeTimes(caseNumber, algNumber);
+    times.push(time);
+    localStorage.setItem(getTimeKey(caseNumber, algNumber), JSON.stringify(times));
+  }
+
+  function formatPracticeTime(time) {
+    return time.toFixed(2);
+  }
+
+  function getPracticeStats(caseNumber, algNumber) {
+    const times = getPracticeTimes(caseNumber, algNumber);
+
+    if (times.length === 0) {
+      return {
+        best: "-",
+        avg: "-",
+        solves: 0
+      };
+    }
+
+    const best = Math.min(...times);
+    const total = times.reduce(function (sum, time) {
+      return sum + time;
+    }, 0);
+    const avg = total / times.length;
+
+    return {
+      best: formatPracticeTime(best),
+      avg: formatPracticeTime(avg),
+      solves: times.length
+    };
+  }
+
+  function updateAlgorithmStatsDisplay(caseNumber, algNumber) {
+    const statsElement = document.getElementById("alg-" + algNumber + "-stats");
+
+    if (!statsElement) {
+      return;
+    }
+
+    const stats = getPracticeStats(caseNumber, algNumber);
+    statsElement.textContent = "Group: T | Best: " + stats.best + " | Avg: " + stats.avg;
+  }
+
+  function updatePracticeStatsDisplay(caseNumber, algNumber) {
+    const stats = getPracticeStats(caseNumber, algNumber);
+    const bestElement = document.getElementById("practice-best");
+    const avgElement = document.getElementById("practice-avg");
+    const solvesElement = document.getElementById("practice-solves");
+
+    if (bestElement) {
+      bestElement.textContent = stats.best;
+    }
+
+    if (avgElement) {
+      avgElement.textContent = stats.avg;
+    }
+
+    if (solvesElement) {
+      solvesElement.textContent = stats.solves;
+    }
+
+    updateAlgorithmStatsDisplay(caseNumber, algNumber);
+  }
+
+  function stopTimerWithoutSaving() {
+    if (timerRunning) {
+      timerRunning = false;
+      cancelAnimationFrame(timerAnimationFrame);
+    }
+  }
+
+  window.restoreLearningSection = function () {
+    stopTimerWithoutSaving();
+    activePracticeCase = null;
+    activePracticeAlg = null;
+
+    document.querySelector(".learning-section").innerHTML = originalLearningSectionHTMLForPractice;
+
+    for (let i = 1; i <= 6; i++) {
+      document.getElementById("t-case-" + i + "-check").addEventListener("change", function () {
+        toggleFullCase(i);
+      });
+
+      updateTCase(i);
+    }
+
+    updateTotalTProgress();
+
+    if (currentSelectedCaseForPractice !== null) {
+      highlightSelectedCase(currentSelectedCaseForPractice);
+    }
+  };
+
+  window.highlightSelectedCase = function (caseNumber) {
+    currentSelectedCaseForPractice = caseNumber;
+
+    const caseCards = document.querySelectorAll(".case-option");
+
+    for (let i = 0; i < caseCards.length; i++) {
+      if (i + 1 === caseNumber) {
+        caseCards[i].classList.add("selected-case");
+      } else {
+        caseCards[i].classList.remove("selected-case");
+      }
+    }
+  };
+
+  window.clearSelectedCase = function () {
+    currentSelectedCaseForPractice = null;
+
+    const caseCards = document.querySelectorAll(".case-option");
+
+    for (let i = 0; i < caseCards.length; i++) {
+      caseCards[i].classList.remove("selected-case");
+    }
+  };
+
+  window.showPractice = function (caseNumber, algNumber) {
+    stopTimerWithoutSaving();
+
+    activePracticeCase = caseNumber;
+    activePracticeAlg = algNumber;
+
+    const algName = algorithmNames[caseNumber][algNumber - 1];
+    const algText = algorithms[caseNumber][algNumber - 1];
+    const setupText = setupAlgorithms[caseNumber][algNumber - 1];
+
+    document.querySelector(".learning-section").innerHTML = `
+      <div class="practice-view">
+        <div class="practice-top-row">
+          <h2 class="practice-title">Case ${caseNumber} Alg ${algName} Practice</h2>
+          <button class="overview-button" onclick="restoreLearningSection()">Back to Cases</button>
+        </div>
+
+        <div class="practice-setup">
+          <span>Setup:</span> ${escapeHTMLForPractice(setupText)}
+        </div>
+
+        <div class="practice-algorithm">
+          <strong>Algorithm:</strong> ${escapeHTMLForPractice(algText)}
+        </div>
+
+        <div class="timer-display" id="timer-display">0.00</div>
+        <div class="timer-hint" id="timer-hint">Press Space to start</div>
+
+        <div class="timer-stats">
+          <div>Best: <span id="practice-best">-</span></div>
+          <div>Avg: <span id="practice-avg">-</span></div>
+          <div>Solves: <span id="practice-solves">0</span></div>
+        </div>
+
+        <div class="timer-actions">
+          <button class="practice-button" onclick="startPracticeTimer()">Start</button>
+          <button class="timer-secondary-button" onclick="stopPracticeTimerAndSave()">Stop</button>
+          <button class="timer-secondary-button" onclick="resetPracticeTimes(${caseNumber}, ${algNumber})">Reset Stats</button>
+        </div>
+      </div>
+    `;
+
+    updatePracticeStatsDisplay(caseNumber, algNumber);
+  };
+
+  window.startPracticeTimer = function () {
+    if (activePracticeCase === null || activePracticeAlg === null || timerRunning) {
+      return;
+    }
+
+    timerRunning = true;
+    timerStartTime = performance.now();
+
+    document.getElementById("timer-hint").textContent = "Press Space to stop";
+    updateTimer();
+  };
+
+  window.stopPracticeTimerAndSave = function () {
+    if (!timerRunning || activePracticeCase === null || activePracticeAlg === null) {
+      return;
+    }
+
+    const elapsedTime = (performance.now() - timerStartTime) / 1000;
+    const finalTime = Number(elapsedTime.toFixed(2));
+
+    timerRunning = false;
+    cancelAnimationFrame(timerAnimationFrame);
+
+    document.getElementById("timer-display").textContent = formatPracticeTime(finalTime);
+    document.getElementById("timer-hint").textContent = "Saved. Press Space to start again";
+
+    savePracticeTime(activePracticeCase, activePracticeAlg, finalTime);
+    updatePracticeStatsDisplay(activePracticeCase, activePracticeAlg);
+  };
+
+  window.resetPracticeTimes = function (caseNumber, algNumber) {
+    localStorage.removeItem(getTimeKey(caseNumber, algNumber));
+    updatePracticeStatsDisplay(caseNumber, algNumber);
+  };
+
+  function updateTimer() {
+    if (!timerRunning) {
+      return;
+    }
+
+    const elapsedTime = (performance.now() - timerStartTime) / 1000;
+    const timerDisplay = document.getElementById("timer-display");
+
+    if (timerDisplay) {
+      timerDisplay.textContent = formatPracticeTime(elapsedTime);
+    }
+
+    timerAnimationFrame = requestAnimationFrame(updateTimer);
+  }
+
+  document.addEventListener("keydown", function (event) {
+    if (event.code !== "Space" || activePracticeCase === null || activePracticeAlg === null) {
+      return;
+    }
+
+    event.preventDefault();
+
+    if (event.repeat) {
+      return;
+    }
+
+    if (timerRunning) {
+      stopPracticeTimerAndSave();
+    } else {
+      startPracticeTimer();
+    }
+  });
+
+  window.showOverview = function () {
+    clearSelectedCase();
+    restoreLearningSection();
+
+    document.getElementById("info-card").innerHTML = `
+      <h2>T Cases</h2>
+
+      <p>
+        T cases are recommended first because they are one of the easiest ZBLL
+        subsets to recognize and organize while learning.
+      </p>
+
+      <p>
+        This set has 6 case groups, with 12 algorithms in each group. Starting
+        here helps you build recognition, tracking habits, and confidence
+        before moving into bigger ZBLL subsets.
+      </p>
+
+      <p>
+        Work through one case group at a time, review often, and only move on
+        once the patterns feel comfortable.
+      </p>
+
+      <a class="back-link" href="index.html">← Back to ZBLL</a>
+    `;
+  };
+
+  window.showAlgorithms = function (caseNumber) {
+    highlightSelectedCase(caseNumber);
+
+    let rows = "";
+
+    for (let i = 1; i <= 12; i++) {
+      const checked = localStorage.getItem(getAlgorithmKey(caseNumber, i)) === "true";
+      const algName = algorithmNames[caseNumber][i - 1];
+      const algText = algorithms[caseNumber][i - 1];
+      const setupText = setupAlgorithms[caseNumber][i - 1];
+      const stats = getPracticeStats(caseNumber, i);
+
+      rows += `
+        <details class="algorithm-row">
+          <summary class="algorithm-summary" onclick="highlightSelectedAlgorithm(${i})">
+            <input
+              class="alg-check"
+              id="alg-${i}-check"
+              type="checkbox"
+              ${checked ? "checked" : ""}
+              onclick="event.stopPropagation(); highlightSelectedAlgorithm(${i})"
+              onchange="toggleAlgorithm(${caseNumber}, ${i})"
+            >
+
+            <div class="alg-name">${algName}</div>
+
+            <div class="alg-photo">PHOTO</div>
+
+            <div class="alg-info">
+              <div class="alg-text">${algText}</div>
+              <div class="alg-stats" id="alg-${i}-stats">Group: T | Best: ${stats.best} | Avg: ${stats.avg}</div>
+            </div>
+          </summary>
+
+          <div class="setup-box">
+            <div class="setup-content">
+              <div class="setup-text">
+                <span>Setup:</span> ${setupText}
+              </div>
+
+              <button class="practice-button" onclick="showPractice(${caseNumber}, ${i})">
+                Practice
+              </button>
+            </div>
+          </div>
+        </details>
+      `;
+    }
+
+    document.getElementById("info-card").innerHTML = `
+      <div class="algorithm-header">
+        <h2 id="algorithm-title">Case ${caseNumber}</h2>
+        <button class="overview-button" onclick="showOverview()">Overview</button>
+      </div>
+
+      <div class="algorithm-progress" id="algorithm-progress">
+        ${countCompletedAlgorithms(caseNumber)}/12 algorithms learned
+      </div>
+
+      <div class="algorithm-list">
+        ${rows}
+      </div>
+    `;
+  };
+</script>
   </body>
 </html>
